@@ -1,0 +1,159 @@
+name: Docker
+
+# Construit l'image du portail et la publie sur GitHub Container Registry.
+# Même schéma que data_broker :
+#   push sur la branche par défaut  → :latest et :<sha>
+#   tag v*                          → :1.2.3, :1.2, :1 et :latest
+#   pull request                    → build + tests SANS publication
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+  PLATFORMS: linux/amd64,linux/arm64
+
+jobs:
+  tests:
+    name: pytest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      # Mosquitto pour le test d'intégration SDK ↔ portail (Last Will compris).
+      - name: Installer mosquitto
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mosquitto
+
+      - name: Installer les dépendances
+        run: pip install -r requirements-dev.txt
+
+      - name: pytest
+        run: pytest
+
+  docker:
+    name: build & push
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurer QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Configurer Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Se connecter à ghcr.io
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Calculer les tags et labels
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}
+            type=ref,event=branch
+            type=ref,event=pr
+            type=sha,format=short
+          labels: |
+            org.opencontainers.image.title=HomeOS portal
+            org.opencontainers.image.description=Page d'accueil homeOS — registre dynamique des services (MQTT + sonde /health)
+
+      - name: Construire l'image amd64 (pour test)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: homeos-portal:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Démarre le portail face à un vrai Mosquitto, annonce un faux service
+      # et vérifie qu'il apparaît dans l'API.
+      - name: Test de démarrage
+        run: |
+          docker network create ci-net
+          docker run -d --name mqtt --network ci-net eclipse-mosquitto:2 \
+            mosquitto -c /mosquitto-no-auth.conf
+          mkdir -p ci-data && chmod 777 ci-data
+          docker run -d --name smoke --network ci-net -p 8000:8000 \
+            -e HOMEOS_MQTT_HOST=mqtt \
+            -v "$PWD/ci-data:/app/data" \
+            homeos-portal:ci
+
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8000/health | grep -q '"ok"'; then
+              echo "✓ /health ok (broker connecté) après ${i}s"; ok=1; break
+            fi
+            sleep 1
+          done
+          docker logs smoke
+          [ -n "$ok" ] || { echo "::error::le portail ne répond pas ou n'atteint pas le broker"; exit 1; }
+
+          curl -sf http://127.0.0.1:8000/ | grep -q 'HomeOS' \
+            || { echo "::error::page d'accueil absente"; exit 1; }
+          echo "✓ page servie"
+
+          docker exec mqtt mosquitto_pub -r -t homeos-registry/ci_demo/info \
+            -m '{"name":"CI demo","port":1234}'
+          docker exec mqtt mosquitto_pub -r -t homeos-registry/ci_demo/state -m online
+          for i in $(seq 1 10); do
+            curl -sf http://127.0.0.1:8000/api/services | grep -q '"ci_demo"' && { found=1; break; }
+            sleep 1
+          done
+          [ -n "$found" ] || { echo "::error::service annoncé absent de /api/services"; exit 1; }
+          echo "✓ service annoncé visible"
+
+          docker rm -f smoke mqtt
+
+      - name: Construire et publier (multi-arch)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: ${{ env.PLATFORMS }}
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: false
+
+      - name: Récapitulatif
+        if: github.event_name != 'pull_request'
+        run: |
+          {
+            echo "### Image publiée"
+            echo
+            echo '```'
+            echo "${{ steps.meta.outputs.tags }}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

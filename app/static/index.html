@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HomeOS — Portail</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/homeos-base.css">
+  <link rel="stylesheet" href="/static/portal.css">
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-corner bg-corner--tl"></div>
+  <div class="bg-corner bg-corner--br"></div>
+  <div class="scanlines"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand__logo">HOME<span class="brand__os">OS</span></span>
+      <span class="brand__sub">// PORTAIL</span>
+    </div>
+    <div class="topbar__right">
+      <span class="badge" id="broker-badge" title="Connexion du portail au broker MQTT">
+        <span class="dot"></span><span class="badge__label">MQTT</span>
+      </span>
+      <div class="clock">
+        <div id="clock-time">--:--:--</div>
+        <div id="clock-date" class="clock__date"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div id="broker-banner" class="banner" hidden>
+      ⚠ Broker MQTT injoignable — états affichés : derniers connus. Les sondes /health continuent.
+    </div>
+
+    <section class="summary" id="summary" aria-live="polite"></section>
+
+    <div id="groups"></div>
+
+    <p id="empty" class="empty" hidden>
+      Aucun service annoncé pour l'instant.<br>
+      <span class="mono">Les services publient leur fiche sur <b>homeos-registry/&lt;id&gt;/info</b>.</span>
+    </p>
+  </main>
+
+  <footer class="footer mono">
+    <span id="version"></span>
+    <span id="conn" class="footer__conn">connexion…</span>
+  </footer>
+
+  <script src="/static/portal.js"></script>
+</body>
+</html>
