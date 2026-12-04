@@ -36,14 +36,30 @@ jobs:
           cache-dependency-path: requirements-dev.txt
 
       # Mosquitto pour le test d'intégration SDK ↔ portail (Last Will compris).
-      - name: Installer mosquitto
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mosquitto
+      # Conteneur officiel plutôt que le paquet apt : le binaire lancé par le
+      # test n'écoutait pas sur le runner. Même image que le test de démarrage.
+      - name: Démarrer mosquitto
+        run: |
+          docker run -d --name mqtt -p 127.0.0.1:18830:1883 eclipse-mosquitto:2 \
+            mosquitto -c /mosquitto-no-auth.conf
+          for i in $(seq 1 20); do
+            (echo > /dev/tcp/127.0.0.1/18830) 2>/dev/null && { echo "✓ broker prêt"; exit 0; }
+            sleep 0.5
+          done
+          docker logs mqtt
+          echo "::error::mosquitto ne répond pas"; exit 1
 
       - name: Installer les dépendances
         run: pip install -r requirements-dev.txt
 
       - name: pytest
+        env:
+          PORTAL_TEST_MQTT_PORT: '18830'
         run: pytest
+
+      - name: Journal mosquitto
+        if: failure()
+        run: docker logs mqtt
 
   docker:
     name: build & push
