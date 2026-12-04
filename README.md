@@ -113,6 +113,23 @@ Sur le RPi, mettre `HOMEOS_PUBLIC_HOST=192.168.1.19` et `HOMEOS_HOST_LABEL=rpi`.
 | `DELETE /api/services/<id>` | Oublier un service non `online` (efface ses topics retenus) |
 | `GET /health` | `degraded` si le broker est injoignable |
 
+## Déploiement sur le RPi
+
+Chaîne : push sur `main` → CI (tests, build amd64 + arm64) → `ghcr.io/tgoeury/homeos-portal:latest` → le Watchtower déjà présent sur le RPi tire la nouvelle image (≤ 10 min) et recrée le conteneur.
+
+Première installation, à faire une seule fois :
+
+```bash
+sudo ss -ltnp | grep ':80 '                      # le port 80 doit être libre
+mkdir -p ~/homeos/portal/data && cd ~/homeos/portal
+sudo chown 1000:1000 data                        # uid de l'utilisateur du conteneur
+# copier docker-compose.yml du dépôt ici
+docker compose pull && docker compose up -d
+curl -s localhost/health                         # {"status":"ok",...} une fois le broker joint
+```
+
+Le compose est dédié au portail ; il rejoint le réseau externe `homeos-net` existant.
+
 ## Développement
 
 ```bash

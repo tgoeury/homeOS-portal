@@ -1,0 +1,51 @@
+# HomeOS portal — déploiement sur le RPi 3
+#
+#   mkdir -p data && sudo chown 1000:1000 data
+#   docker compose up -d
+#
+# Page d'accueil : http://192.168.1.XX/
+# Mises à jour : la CI publie ghcr.io/tgoeury/homeos-portal:latest à chaque push
+# sur main ; le Watchtower déjà en place sur le RPi tire l'image et recrée le
+# conteneur (intervalle 600 s). Rien d'autre à faire.
+
+services:
+  portal:
+    image: ghcr.io/tgoeury/homeos-portal:latest
+    container_name: homeos-portal
+    restart: unless-stopped
+    ports:
+      # Port 80 de l'hôte → uvicorn sur 8000 dans le conteneur (non-root).
+      # Si le port 80 est déjà pris sur le RPi : "8040:8000".
+      - "80:8000"
+    volumes:
+      # Snapshot du registre (derniers états connus si le broker est absent au
+      # démarrage). Doit appartenir à l'uid 1000 (utilisateur du conteneur).
+      - ./data:/app/data
+    environment:
+      - TZ=Europe/Paris
+      # Le Mosquitto de l'écosystème (Zigbee2MQTT, data_broker).
+      - HOMEOS_MQTT_HOST=192.168.1.XX
+      - HOMEOS_MQTT_PORT=1883
+      # - HOMEOS_MQTT_USERNAME=
+      # - HOMEOS_MQTT_PASSWORD=
+      # Machine du portail : les services annoncés avec host=rpi et sans url
+      # sont liés en http://<hostname tapé dans le navigateur>:<port>/.
+      - HOMEOS_HOST_LABEL=rpi
+    labels:
+      # Sans effet si Watchtower surveille tous les conteneurs (cas actuel) ;
+      # nécessaire s'il passe un jour en --label-enable.
+      - com.centurylinklabs.watchtower.enable=true
+    # ~50 Mo mesurés : plafond pour protéger les voisins sur 1 Go de RAM.
+    mem_limit: 128m
+    # Journaux bornés : épargne la carte SD.
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+    networks:
+      - homeos-net
+
+networks:
+  homeos-net:
+    external: true
