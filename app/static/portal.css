@@ -1,6 +1,7 @@
 /* ============================================================
    HomeOS — portal.css
-   Composants propres au portail, sur le socle homeos-base.css.
+   Composants propres au portail, sur la charte graphique homeOS
+   (static/homeos/ : copie de SmartHome/[prod] homeos_theme posée par son sync.py).
    ============================================================ */
 
 .mono { font-family: var(--mono); }

@@ -29,7 +29,9 @@ def test_index_and_static(app):
         r = c.get("/")
         assert r.status_code == 200 and "HomeOS" in r.text
         assert c.get("/static/portal.js").status_code == 200
-        assert c.get("/static/homeos-base.css").status_code == 200
+        for path in ("homeos/homeos-tokens.css", "homeos/homeos-base.css",
+                     "homeos/fonts/rajdhani-600.woff2"):
+            assert c.get(f"/static/{path}").status_code == 200, path
 
 
 def test_health_reports_broker(app):

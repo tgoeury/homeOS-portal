@@ -1,0 +1,260 @@
+/* ============================================================
+   homeOS — Charte graphique « Cyberpunk-Neon » — SOCLE COMMUN
+   ------------------------------------------------------------
+   SOURCE DE RÉFÉRENCE : SmartHome/[prod] homeos_theme/theme/
+   Copie gérée par sync.py : ne pas modifier dans un projet.
+
+   Pour les applications homeOS « natives » (dashboards Dash, portail) :
+   pose le fond, la typographie et les composants communs sur toute la
+   page. Nécessite homeos-tokens.css (variables --hos-*).
+   Une application qui a déjà son propre style (ex. Escarcelle) ne charge
+   PAS ce fichier : elle n'utilise que les jetons.
+
+   Tailles ×2, tactile-friendly (cibles ≥ 52 px).
+   ============================================================ */
+
+/* ── Alias courts ───────────────────────────────────────────────
+   Noms historiques des dashboards (var(--cyan), var(--bg2)…), conservés
+   pour le CSS propre à chaque projet. Valeurs : celles de la charte.  */
+:root {
+  --bg0:      var(--hos-bg0);
+  --bg1:      var(--hos-bg1);
+  --bg2:      var(--hos-bg2);
+  --bg3:      var(--hos-bg3);
+  --cyan:     var(--hos-cyan);
+  --cyan2:    var(--hos-cyan2);
+  --cyan-dim: var(--hos-cyan-dim);
+  --yellow:   var(--hos-yellow);
+  --red:      var(--hos-red);
+  --green:    var(--hos-green);
+  --orange:   var(--hos-orange);
+  --text:     var(--hos-text);
+  --text-dim: var(--hos-text-dim);
+  --border:   var(--hos-border);
+  --mono:     var(--hos-font-mono);
+  --hud:      var(--hos-font-hud);
+}
+
+/* Pas de `color-scheme: dark` global : il repeindrait les contrôles natifs et les
+   menus dcc.Dropdown, volontairement clairs dans les dashboards. */
+
+/* ── Reset ──────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; }   /* base — toutes les tailles sont en px */
+body {
+  background: var(--hos-bg0);
+  color: var(--hos-text);
+  font-family: var(--hos-font-hud);
+  margin: 0; padding: 0;
+  overflow-x: hidden;
+}
+
+/* ── Grille de fond ─────────────────────────────────────────── */
+.bg-grid {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0;
+  background-image: var(--hos-grid);
+  background-size: var(--hos-grid-size) var(--hos-grid-size);
+}
+.bg-corner        { position: fixed; pointer-events: none; z-index: 0; }
+.bg-corner--tl    { top:0; left:0; width:300px; height:300px; background: var(--hos-corner-tl); }
+.bg-corner--br    { bottom:0; right:0; width:240px; height:240px; background: var(--hos-corner-br); }
+
+/* ── Scanlines ──────────────────────────────────────────────── */
+.scanlines {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 1;
+  background: var(--hos-scanlines);
+}
+
+/* ── Navigation ─────────────────────────────────────────────── */
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 24px;
+  min-height: 68px;
+  min-width: 120px;
+  background: transparent;
+  border: none;
+  border-right: 1px solid rgba(0,229,255,0.08);
+  border-bottom: 3px solid transparent;
+  color: var(--hos-text-dim);
+  cursor: pointer;
+  font-family: var(--hos-font-hud);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  position: relative;
+  transition: color var(--hos-transition), background var(--hos-transition);
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.nav-btn:hover {
+  color: var(--hos-cyan);
+  background: var(--hos-cyan-dim);
+}
+.nav-btn--active {
+  color: var(--hos-cyan) !important;
+  background: rgba(0,229,255,0.08) !important;
+  border-bottom-color: var(--hos-cyan) !important;
+  clip-path: var(--hos-cut-md);
+}
+@media (max-width: 640px) {
+  .nav-label    { display: none; }
+  .nav-btn      { min-width: 64px; padding: 0 14px; }
+  .nav-btn span:first-child { font-size: 28px; }
+}
+
+/* ── Boutons de contrôle ─────────────────────────────────────── */
+.ctrl-btn {
+  background: transparent;
+  border: 1px solid rgba(0,229,255,0.2);
+  color: var(--hos-cyan);
+  padding: 12px 18px;
+  cursor: pointer;
+  font-size: 20px;
+  font-family: var(--hos-font-hud);
+  clip-path: var(--hos-cut-sm);
+  transition: background var(--hos-transition);
+  min-height: 52px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.ctrl-btn:hover       { background: var(--hos-cyan-dim); }
+.ctrl-btn--play       {
+  background: var(--hos-cyan);
+  color: var(--hos-bg0);
+  border-color: var(--hos-cyan);
+  padding: 12px 28px;
+}
+.ctrl-btn--play:hover { background: var(--hos-cyan2); }
+.ctrl-btn--active     { background: var(--hos-cyan-dim); color: var(--hos-cyan2); }
+
+/* ── Liens vers les autres services homeOS (topbar) ─────────── */
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--hos-bg2);
+  border: 1px solid var(--hos-border);
+  color: var(--hos-cyan);
+  font-family: var(--hos-font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--hos-transition), border-color var(--hos-transition), color var(--hos-transition);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.link-btn:hover {
+  background: var(--hos-cyan-dim);
+  border-color: var(--hos-cyan);
+}
+@media (max-width: 900px) {
+  .link-btn { font-size: 12px; letter-spacing: 1px; padding: 8px 10px; }
+}
+
+/* ── Composants de la charte (équivalents CSS des helpers Python) ── */
+/* Carte : fond bg2, liseré supérieur coloré (--accent), coins coupés */
+.hos-card {
+  background: var(--hos-bg2);
+  border: 1px solid var(--hos-border);
+  border-top: 2px solid var(--accent, var(--hos-cyan));
+  padding: 18px 20px;
+  margin-bottom: 8px;
+  clip-path: var(--hos-cut-lg);
+}
+/* Libellé : petites capitales mono espacées */
+.hos-label {
+  font-family: var(--hos-font-mono);
+  font-size: 14px;
+  letter-spacing: var(--hos-label-spacing);
+  text-transform: uppercase;
+  color: var(--hos-text-dim);
+  margin-bottom: 4px;
+}
+/* Valeur : grand chiffre HUD dans la couleur d'accent */
+.hos-value {
+  font-family: var(--hos-font-hud);
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent, var(--hos-cyan));
+}
+/* Titre de section */
+.hos-section-title {
+  font-family: var(--hos-font-mono);
+  font-size: 13px;
+  letter-spacing: var(--hos-title-spacing);
+  text-transform: uppercase;
+  color: rgba(0,229,255,0.5);
+  margin-bottom: 12px;
+}
+/* Badge de statut + pastille */
+.hos-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--hos-font-mono); font-size: 13px; letter-spacing: 2px;
+  color: var(--hos-text-dim);
+  padding: 6px 12px;
+  border: 1px solid var(--hos-border);
+}
+.hos-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent, var(--hos-text-dim)); flex-shrink: 0; }
+/* Bandeau d'information (jaune) ; .hos-banner--alert : rouge */
+.hos-banner {
+  padding: 14px 18px;
+  font-family: var(--hos-font-mono); font-size: 14px; letter-spacing: 1px;
+  color: var(--hos-yellow);
+  background: rgba(255,230,0,0.07);
+  border: 1px solid rgba(255,230,0,0.35);
+  border-left: 3px solid var(--hos-yellow);
+}
+.hos-banner--alert {
+  color: var(--hos-red);
+  background: rgba(255,42,109,0.07);
+  border-color: rgba(255,42,109,0.35);
+  border-left-color: var(--hos-red);
+}
+/* Champ de saisie */
+.hos-input {
+  background: rgba(14,18,32,0.9);
+  border: 1px solid rgba(0,229,255,0.2);
+  border-bottom: 2px solid var(--hos-cyan);
+  color: var(--hos-text);
+  font-family: var(--hos-font-mono);
+  font-size: 14px;
+  padding: 10px 14px;
+  letter-spacing: 1px;
+  outline: none;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+}
+.hos-input:focus {
+  border-color: rgba(0,229,255,0.5);
+  background: rgba(0,229,255,0.04);
+  box-shadow: 0 0 12px rgba(0,229,255,0.12);
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--hos-cyan-dim); border-radius: 2px; }
+
+/* ── Animations ─────────────────────────────────────────────── */
+@keyframes blink     { 0%,100%{opacity:1}  50%{opacity:0} }
+@keyframes slide-down{ from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:none} }
+
+.blink    { animation: blink 1.1s step-end infinite; }
+.slide-in { animation: slide-down .25s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .blink, .slide-in { animation: none; }
+}
+
+/* ── Plotly : fonds transparents (le thème Python fait le reste) ── */
+.js-plotly-plot .plotly,
+.js-plotly-plot .plotly .main-svg { background: transparent !important; }
