@@ -69,7 +69,14 @@ function renderCard(svc, hostLabel) {
   const info = svc.info;
   const href = ["online", "degraded"].includes(svc.status) ? linkFor(info, hostLabel) : null;
   const card = el(href ? "a" : "div", `card card--${svc.status}`);
-  if (href) card.href = href;
+  if (href) {
+    card.href = href;
+    // Nouvel onglet : le portail reste ouvert en page d'accueil. noopener
+    // empêche le service ouvert d'agir sur cet onglet via window.opener.
+    card.target = "_blank";
+    card.rel = "noopener noreferrer";
+    card.title = `Ouvrir ${info.name} dans un nouvel onglet`;
+  }
   card.dataset.id = svc.id;
 
   const head = el("div", "card__head");
