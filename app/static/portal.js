@@ -17,6 +17,7 @@ const CATEGORIES = {
   data:      "Données",
   security:  "Sécurité",
   finance:   "Finances",
+  perso:     "Personnel",
   system:    "Système",
   ai:        "Intelligence",
 };

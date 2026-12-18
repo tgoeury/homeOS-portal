@@ -37,7 +37,7 @@ La racine `homeos-registry/` est volontairement hors de `homeos/#`, que data_bro
 |---|---|---|
 | `name` | str | Titre de la carte |
 | `description` | str | Sous-titre |
-| `category` | str | Regroupement : `dashboard`, `data`, `security`, `finance`, `system`, `ai`… |
+| `category` | str | Regroupement : `dashboard`, `data`, `security`, `finance`, `perso`, `system`, `ai`… |
 | `icon` | str | `gauge`, `chart`, `database`, `sync`, `wallet`, `shield`, `bot`, `tasks`, `home`, `server` |
 | `order` | int | Tri dans la catégorie (petit = en premier) |
 | `host` | str | Machine logique (`rpi`, `yoga`, `nas`) |
