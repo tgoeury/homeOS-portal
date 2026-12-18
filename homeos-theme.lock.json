@@ -1,5 +1,5 @@
 {
-  "_doc": "Copie de la charte graphique homeOS — gérée par SmartHome/[prod] homeos_theme/sync.py. Ne pas modifier ces fichiers ici : modifier la charte, puis lancer sync.py.",
+  "_doc": "Copie de la charte graphique homeOS — gérée par homeOS/prod/homeos_theme/sync.py. Ne pas modifier ces fichiers ici : modifier la charte, puis lancer sync.py.",
   "charte": "homeOS Cyberpunk-Neon",
   "version": "1.0.0",
   "files": {
@@ -10,7 +10,7 @@
     "app/static/homeos/fonts/rajdhani-600.woff2": "433a7007e4747a02a790167a6efa2625855f013970ba49b9b739a5d3db8b2601",
     "app/static/homeos/fonts/rajdhani-700.woff2": "5b7e4a6f97163c2636724d4de90304fc895653dcfe64c67a7a22f26331ca5c5f",
     "app/static/homeos/fonts/share-tech-mono-400.woff2": "41e6b9f297f7d9a2df2aaa274092f76d2f72711a15ca455f7f4f4f92caf16b72",
-    "app/static/homeos/homeos-base.css": "828526279e50abfe5eeb45abdb34e2e5776c1490ba12f96c426a5ef69c286118",
-    "app/static/homeos/homeos-tokens.css": "431472c6421f008deadcfe42d636755af48567b5453e2933e1bf905acdfed38b"
+    "app/static/homeos/homeos-base.css": "1e15fbeef75ad2fd1c88a45a79817248ad65cf656f69908744660051a1bd7efa",
+    "app/static/homeos/homeos-tokens.css": "6766d23a2c3603729a6121b3016194a403a716dd7b39709e4427d176a7e9d58e"
   }
 }

@@ -1,6 +1,6 @@
 """Charte graphique homeOS : la copie présente dans ce dépôt est intacte et suffit au CSS du projet.
 
-La charte de référence vit hors de ce dépôt (SmartHome/[prod] homeos_theme) ; son sync.py copie
+La charte de référence vit hors de ce dépôt (homeOS/prod/homeos_theme) ; son sync.py copie
 ses fichiers ici et écrit homeos-theme.lock.json. Ces tests refusent une copie retouchée à la
 main, et une variable CSS utilisée par le projet que la charte ne définit plus.
 """
